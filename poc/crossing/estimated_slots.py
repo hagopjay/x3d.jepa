@@ -203,7 +203,7 @@ def subset_auc(y, p, mask):
 @torch.no_grad()
 def risk_eval(model, groups):
     enc, pred, head = model; Hs, _, As, Rs = P.flat(groups)
-    p = torch.sigmoid(head(pred(enc(Hs), As))).numpy(); r = Rs.numpy()
+    p = torch.sigmoid(head(pred(enc(Hs.to(P.DEV)), As.to(P.DEV)))).cpu().numpy(); r = Rs.numpy()
     rep = lambda key: np.repeat(np.array([bool(g[key]) for g in groups]), NA)
     cr, oc = rep("crowded"), rep("occluded"); clear = ~cr & ~oc
     out = {"all": subset_auc(r, p, np.ones_like(cr)), "crowded": subset_auc(r, p, cr), "occluded": subset_auc(r, p, oc), "clear": subset_auc(r, p, clear)}
@@ -212,8 +212,8 @@ def risk_eval(model, groups):
 @torch.no_grad()
 def voe_eval2(enc, pred, clips):
     c = P.C // 3; sl = slice(c, 2 * c)
-    h = torch.tensor(np.stack([x["hist"] for x in clips])); zp = pred(enc(h), torch.zeros(len(clips), dtype=torch.long))
-    sur = lambda f: (zp - enc(torch.tensor(np.stack([x[f] for x in clips]))))[:, sl].abs().mean(1).amax((1, 2)).numpy()
+    h = torch.tensor(np.stack([x["hist"] for x in clips])).to(P.DEV); zp = pred(enc(h), torch.zeros(len(clips), dtype=torch.long, device=P.DEV))
+    sur = lambda f: (zp - enc(torch.tensor(np.stack([x[f] for x in clips])).to(P.DEV)))[:, sl].abs().mean(1).amax((1, 2)).cpu().numpy()
     so, sb = sur("ok"), sur("bad"); kinds = np.array([x["kind"] for x in clips])
     cr = np.array([x["crowded"] for x in clips]); oc = np.array([x["occluded"] for x in clips])
     res = {}

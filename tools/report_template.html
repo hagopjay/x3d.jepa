@@ -20,7 +20,7 @@
 </div>
 </div></header>
 <nav><div class="wrap scroll">
-<a href="#verdict">Verdict</a><a href="#advice">The Arena advice</a><a href="#repos">What exists</a><a href="#bridges">Bridges</a><a href="#poc">Proof of concept</a><a href="#surprise">The surprise</a>{{es_nav}}<a href="#labels">Label efficiency</a><a href="#lean">Lean and loom</a><a href="#plan">Plan</a><a href="#pitch">The pitch</a>
+<a href="#verdict">Verdict</a><a href="#advice">The Arena advice</a><a href="#repos">What exists</a><a href="#bridges">Bridges</a><a href="#poc">Proof of concept</a><a href="#surprise">The surprise</a>{{es_nav}}{{fam_nav}}<a href="#labels">Label efficiency</a><a href="#lean">Lean and loom</a><a href="#plan">Plan</a><a href="#pitch">The pitch</a>
 </div></nav>
 
 <section id="verdict"><div class="wrap">
@@ -104,6 +104,7 @@
 </div></section>
 
 {{es_section}}
+{{fam_section}}
 <section id="labels"><div class="wrap">
 <h2>Label efficiency: the honest part</h2>
 <p>The JEPA hypothesis is that unlabelled futures make each labelled outcome go further. A frozen JEPA with a small probe should beat a same-architecture supervised model at low label counts, and the gap should close as labels grow. <b>That is what happened.</b> Trained on directed scenes and tested on uniform ones (a stand-in for an independent test director), the risk AUC was:</p>
@@ -138,7 +139,8 @@
 <h2>Plan, with gates</h2>
 <div class="tl">
 <div class="r"><b>Week 1</b><p>Swap the 2D runtime for x3d.wgpu headless frames of the same <code>crossing.x3d</code> (Rung B). Gate: tests pass, the world model beats persistence, VoE AUC stays above 0.8.</p></div>
-<div><b>Week 2</b><p>Colab G4 notebook in x3d.lab in the jepa-bridge pattern: 10× data, 5 seeds, the SIGReg ablation from <code>hagopjay/jepa</code>. Gate: label-efficiency curves separate beyond seed noise, or the null result is written up.</p></div>
+<div><b>Week 2</b><p>Done early: four self-contained Colab / RTX 6000 notebooks in <code>notebooks/</code> (Crossing JEPA, identity, closed-loop planning, model families), each with smoke, core and full profiles and results saved to Drive. Next: the <code>full</code> profile on a GPU (5 seeds, 4× data). Gate: label-efficiency curves and the family ranking separate beyond seed noise, or the null result is written up.</p></div>
+<div class="r"><b>Week 2½</b><p>The other families: a learned Slot Attention arm beside the tracker arms; VGGT depth and pose scored against exact x3d.wgpu cameras; generated video (Cosmos-class) graded by the same impossible-future suite. Gate: each produces one table on the same scene.</p></div>
 <div><b>Week 3</b><p>Director B: a second, independently written scene grammar for the test set; active casting by ensemble disagreement. Gate: the directed gain holds on Director B's scenes.</p></div>
 <div class="r"><b>Week 3½</b><p>The moat measurement, done in simulation here (<a href="#identity">results</a>). Next: run real SAM 2/3 on x3d.wgpu renders of the same crowd scene, so that both masks and identity are estimated from pixels, and report the same table.</p></div>
 <div><b>Week 4</b><p>HAnim pedestrians, and the two new Lean modules (Continuity, Permanence) so every VoE family is backed by a theorem. Gate: a 2-page note with the loom graph of every claim.</p></div>

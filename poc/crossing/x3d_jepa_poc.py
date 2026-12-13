@@ -23,6 +23,8 @@ import torch, torch.nn as nn, torch.nn.functional as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 torch.set_num_threads(int(os.environ.get("THREADS", "1")))
+DEV = torch.device(os.environ.get("X3DJ_DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu"))
+BS = int(os.environ.get("X3DJ_BATCH", "128"))      # 512+ on an RTX 6000 / A100
 
 # ---------------- constants ----------------
 DT, H = 0.15, 6                     # horizon H steps = 0.9 s; labels use the same horizon
@@ -231,6 +233,30 @@ class Enc(nn.Module):
 
 DYN_W = float(os.environ.get("DYN_W", "1"))
 VAR_W = float(os.environ.get("VAR_W", "25"))   # VICReg-scale weight: collapse of a sparse slot is the main risk
+REG = os.environ.get("X3DJ_REG", "vicreg")     # vicreg | sigreg (LeJEPA / LeWorldModel)
+SIG_W = float(os.environ.get("SIG_W", "1.0"))
+IDM_W = float(os.environ.get("IDM_W", "0"))    # inverse-dynamics loss weight (EB-JEPA, H-JEPA on DROID)
+
+class SIGReg(nn.Module):
+    """SIGReg (Balestriero & LeCun, LeJEPA 2025; used by LeWorldModel): push random 1-D projections of the
+    embeddings toward N(0,1) via the Epps-Pulley statistic. Adapted from keon/jepa leworldmodel.py (MIT)."""
+    def __init__(s, knots=17, num_proj=256):
+        super().__init__(); s.num_proj = num_proj
+        t = torch.linspace(0, 3, knots); dt = 3 / (knots - 1)
+        w = torch.full((knots,), 2 * dt); w[[0, -1]] = dt; phi = torch.exp(-t.square() / 2.0)
+        s.register_buffer("t", t); s.register_buffer("phi", phi); s.register_buffer("weights", w * phi)
+    def forward(s, z):                                   # z: (N, C, h, w) -> samples are latent cells
+        x = z.permute(0, 2, 3, 1).reshape(-1, z.shape[1])
+        A = torch.randn(x.shape[1], s.num_proj, device=x.device); A = A / A.norm(dim=0)
+        xt = (x @ A).unsqueeze(-1) * s.t
+        err = (xt.cos().mean(0) - s.phi).square() + xt.sin().mean(0).square()
+        return (err @ s.weights).mean() * min(len(x), 512) / 512
+
+class IDM(nn.Module):
+    """Inverse dynamics: which action links z_t to z_{t+H}? Keeps action-relevant content in the latent."""
+    def __init__(s, c):
+        super().__init__(); s.n = nn.Sequential(nn.Conv2d(2 * c, 64, 3, 1, 1), nn.GELU(), nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(64, NA))
+    def forward(s, z, zt): return s.n(torch.cat([z, zt], 1))
 
 def pred_loss(zp, zt):
     """Per-slot prediction loss. The pedestrian covers ~1 of 64 latent cells, so an unweighted
@@ -281,19 +307,25 @@ def vicreg_var(z, cov_w=COV_W):
 def train_jepa(groups, epochs, seed, use_action=True):
     torch.manual_seed(seed)
     Hs, Fs, As, _ = flat(groups)
-    enc, pred = Enc(), Pred()
-    opt = torch.optim.AdamW(list(enc.parameters()) + list(pred.parameters()), 2e-3, weight_decay=1e-4)
+    enc, pred = Enc().to(DEV), Pred().to(DEV)
+    sig = SIGReg().to(DEV) if REG == "sigreg" else None
+    idm = IDM(C).to(DEV) if IDM_W > 0 else None
+    params = list(enc.parameters()) + list(pred.parameters()) + (list(idm.parameters()) if idm else [])
+    opt = torch.optim.AdamW(params, 2e-3, weight_decay=1e-4)
     n = len(Hs); log = []
     for ep in range(epochs):
         perm = torch.randperm(n); tot = 0.0
-        for i in range(0, n, 128):
-            idx = perm[i:i + 128]
-            a = As[idx] if use_action else torch.zeros_like(As[idx])
-            z = enc(Hs[idx]); zp = pred(z, a)
-            zt = enc(Fs[idx])
+        for i in range(0, n, BS):
+            idx = perm[i:i + BS]
+            a = (As[idx] if use_action else torch.zeros_like(As[idx])).to(DEV)
+            z = enc(Hs[idx].to(DEV)); zp = pred(z, a)
+            zt = enc(Fs[idx].to(DEV))
             # stop-gradient target (as in V-JEPA 2 phase 2 / LeWorldModel-style training without a
-            # teacher); the variance term on the target-side embedding keeps it from collapsing
-            loss = pred_loss(zp, zt.detach()) + VAR_W * (anti_collapse(zt) + anti_collapse(z))
+            # teacher); the anti-collapse term on both embeddings keeps them from collapsing
+            if sig is not None: reg = SIG_W * (sig(z) + sig(zt))
+            else: reg = VAR_W * (anti_collapse(zt) + anti_collapse(z))
+            loss = pred_loss(zp, zt.detach()) + reg
+            if idm is not None: loss = loss + IDM_W * F.cross_entropy(idm(z, zt), As[idx].to(DEV))
             opt.zero_grad(); loss.backward(); opt.step()
             tot += loss.item() * len(idx)
         log.append(tot / n)
@@ -302,13 +334,13 @@ def train_jepa(groups, epochs, seed, use_action=True):
 
 @torch.no_grad()
 def latent_diagnostics(enc, pred, tgt, groups):
-    Hs, Fs, As, _ = flat(groups)
+    Hs, Fs, As, _ = flat(groups); Hs, Fs, As = Hs.to(DEV), Fs.to(DEV), As.to(DEV)
     z = enc(Hs); zt = tgt(Fs)
     e_pred = F.l1_loss(pred(z, As), zt).item()
     e_shuf = F.l1_loss(pred(z, (As + 1) % NA), zt).item()
     e_pers = F.l1_loss(z, zt).item()          # "nothing changes" baseline
     zz = zt.permute(0, 2, 3, 1).reshape(-1, C)
-    s = torch.linalg.svdvals(zz - zz.mean(0)); p = s / s.sum()
+    s = torch.linalg.svdvals((zz - zz.mean(0)).cpu()); p = s / s.sum()
     erank = float(torch.exp(-(p * torch.log(p + 1e-12)).sum()))
     return {"pred_err": e_pred, "action_shuffled_err": e_shuf, "persistence_err": e_pers, "effective_rank": erank}
 
@@ -318,9 +350,9 @@ def train_head(groups, n_labels, seed, frozen=None, epochs=60):
     gi = rng.choice(len(groups), size=min(len(groups), max(1, n_labels // NA)), replace=False)
     sub = [groups[i] for i in gi]
     Hs, _, As, Rs = flat(sub)
-    head = Head()
+    head = Head().to(DEV)
     if frozen is None:
-        enc, pred = Enc(), Pred(); params = list(enc.parameters()) + list(pred.parameters()) + list(head.parameters())
+        enc, pred = Enc().to(DEV), Pred().to(DEV); params = list(enc.parameters()) + list(pred.parameters()) + list(head.parameters())
     else:
         enc, pred = frozen; params = list(head.parameters())
     opt = torch.optim.AdamW(params, 3e-3, weight_decay=1e-3)
@@ -328,11 +360,11 @@ def train_head(groups, n_labels, seed, frozen=None, epochs=60):
     for ep in range(epochs):
         perm = torch.randperm(len(Hs))
         for i in range(0, len(Hs), 128):
-            idx = perm[i:i + 128]
-            if frozen is None: zp = pred(enc(Hs[idx]), As[idx])
+            idx = perm[i:i + 128]; h, a = Hs[idx].to(DEV), As[idx].to(DEV)
+            if frozen is None: zp = pred(enc(h), a)
             else:
-                with torch.no_grad(): zp = pred(enc(Hs[idx]), As[idx])
-            loss = F.binary_cross_entropy_with_logits(head(zp), Rs[idx])
+                with torch.no_grad(): zp = pred(enc(h), a)
+            loss = F.binary_cross_entropy_with_logits(head(zp), Rs[idx].to(DEV))
             opt.zero_grad(); loss.backward(); opt.step()
     return enc.eval(), pred.eval(), head.eval()
 
@@ -351,7 +383,7 @@ def auc(y, s):
 def evaluate(model, groups):
     enc, pred, head = model
     Hs, _, As, Rs = flat(groups)
-    p = torch.sigmoid(head(pred(enc(Hs), As))).numpy()
+    p = torch.sigmoid(head(pred(enc(Hs.to(DEV)), As.to(DEV)))).cpu().numpy()
     r = Rs.numpy()
     P, R = p.reshape(-1, NA), r.reshape(-1, NA)
     prog = np.array([g["prog"] for g in groups])
@@ -367,12 +399,12 @@ def voe_eval(enc, pred, tgt, clips):
     res = {}
     for k in ("teleport", "vanish", "time_reversal", "all"):
         cs = [c for c in clips if k == "all" or c["kind"] == k]
-        h = torch.tensor(np.stack([c["hist"] for c in cs])); a = torch.zeros(len(cs), dtype=torch.long)
+        h = torch.tensor(np.stack([c["hist"] for c in cs])).to(DEV); a = torch.zeros(len(cs), dtype=torch.long, device=DEV)
         zp = pred(enc(h), a)
         # surprise = the worst-predicted latent cell (channel-mean error, max over the 8x8 grid)
         # with slots, read the surprise off the pedestrian slot (the X3D DEF the clip is about)
         sl = slice(C // 2, C) if SLOTS else slice(0, C)
-        sur = lambda f: (zp - tgt(torch.tensor(np.stack([c[f] for c in cs]))))[:, sl].abs().mean(1).amax((1, 2)).numpy()
+        sur = lambda f: (zp - tgt(torch.tensor(np.stack([c[f] for c in cs])).to(DEV)))[:, sl].abs().mean(1).amax((1, 2)).cpu().numpy()
         s_ok, s_bad = sur("ok"), sur("bad")
         res[k] = {"auc": auc([0] * len(cs) + [1] * len(cs), np.concatenate([s_ok, s_bad])),
                   "pair_acc": float((s_bad > s_ok).mean()), "n": len(cs)}
@@ -409,12 +441,18 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--quick", action="store_true"); ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--scene", default=os.path.join(HERE, "crossing.x3d"))
     ap.add_argument("--only", default="", help="seed:director, e.g. 0:directed (one cell; merge with --merge)")
-    ap.add_argument("--merge", nargs="*", help="merge part files into results.json"); A = ap.parse_args()
-    if A.merge is not None: return merge(A.merge)
-    t0 = time.time(); R = {"config": {"DT": DT, "H": H, "speeds": SPEEDS, "near": NEAR, "lam": LAM, "grid": G}}
+    ap.add_argument("--merge", nargs="*", help="merge part files into results.json")
+    ap.add_argument("--n", type=int, default=0, help="unlabelled decision groups per run (0: profile default)")
+    ap.add_argument("--ep", type=int, default=0, help="JEPA epochs (0: profile default)")
+    ap.add_argument("--tag", default="", help="suffix for output files, e.g. sigreg or idm"); A = ap.parse_args()
+    if A.merge is not None: return merge(A.merge, A.tag)
+    t0 = time.time(); R = {"config": {"DT": DT, "H": H, "speeds": SPEEDS, "near": NEAR, "lam": LAM, "grid": G,
+                                      "device": str(DEV), "reg": REG, "idm_w": IDM_W, "batch": BS}}
     scene = load_x3d(A.scene); R["scene_sha"] = scene["sha"]
     n_unlab, n_test, ep = (900, 300, 8) if A.quick else (2000, 500, 16)
     budgets = [30, 90, 300, 900] if A.quick else [30, 90, 300, 900, 2000]
+    if A.n: n_unlab = A.n; budgets = [b for b in [30, 90, 300, 900, 2000, 6000] if b <= A.n]
+    if A.ep: ep = A.ep
 
     # G1 determinism
     a = make_groups(scene, 20, 123, True); b = make_groups(scene, 20, 123, True)
@@ -445,7 +483,7 @@ def main():
             run = {"seed": seed, "director": tag, "jepa_loss": log, "diag": diag,
                    "voe": voe_eval(enc, pred, tgt, voe), "curves": {}}
             if directed and seed == 0:
-                torch.manual_seed(999); rnd = Enc().eval(); run["voe_random_init"] = voe_eval(rnd, Pred().eval(), rnd, voe)
+                torch.manual_seed(999); rnd = Enc().to(DEV).eval(); run["voe_random_init"] = voe_eval(rnd, Pred().to(DEV).eval(), rnd, voe)
                 en, pn, tn, _ = train_jepa(tr, ep, seed, use_action=False)
                 run["diag_noact"] = latent_diagnostics(en, pn, tn, test[True])
                 SLOTS = False                       # ablation: one monolithic latent, same budget
@@ -465,18 +503,18 @@ def main():
                   f"direct {run['curves']['direct'][budgets[0]]['test_uniform']['auc']:.3f}", flush=True)
     R["voe_pixel_baseline"] = pixel_voe(voe)
     R["elapsed_s"] = time.time() - t0
-    out = os.path.join(HERE, "results_quick.json" if A.quick else "results.json")
-    if A.only: out = os.path.join(HERE, "parts", f"part_{A.only.replace(':', '_')}.json"); os.makedirs(os.path.dirname(out), exist_ok=True)
+    out = os.path.join(HERE, ("results_quick" if A.quick else "results") + (f"_{A.tag}" if A.tag else "") + ".json")
+    if A.only: out = os.path.join(HERE, "parts" + (f"_{A.tag}" if A.tag else ""), f"part_{A.only.replace(':', '_')}.json"); os.makedirs(os.path.dirname(out), exist_ok=True)
     json.dump(R, open(out, "w"), indent=1, default=float); print("wrote", out, f"{R['elapsed_s']:.0f}s")
 
-def merge(paths):
+def merge(paths, tag=""):
     parts = [json.load(open(p)) for p in paths]
     R = parts[0]; R["runs"] = [r for p in parts for r in p["runs"]]
     for p in parts[1:]:
         for k, v in p["data"].items(): R["data"].setdefault(k, v)
     R["runs"].sort(key=lambda r: (r["seed"], r["director"]))
     R["elapsed_s"] = max(p["elapsed_s"] for p in parts)
-    out = os.path.join(HERE, "results.json"); json.dump(R, open(out, "w"), indent=1, default=float); print("merged", len(R["runs"]), "runs ->", out)
+    out = os.path.join(HERE, "results" + (f"_{tag}" if tag else "") + ".json"); json.dump(R, open(out, "w"), indent=1, default=float); print("merged", len(R["runs"]), "runs ->", out)
 
 if __name__ == "__main__":
     main()

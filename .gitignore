@@ -3,3 +3,7 @@ poc/crossing/parts/
 poc/crossing/results_quick.json
 poc/crossing/results_partial.json
 poc/crossing/parts_es/
+poc/crossing/parts_*/
+poc/crossing/results_partial.json
+poc/crossing/results_quick*.json
+x3d_jepa_run/
