@@ -15,6 +15,7 @@ The evaluation that motivates this repo is [`docs/index.html`](docs/index.html).
 | `poc/crossing/crossing.x3d` | The scene, the source of truth: a corridor, an occluder, a pedestrian lane and a TimeSensor. |
 | `poc/crossing/x3d_jepa_poc.py` | Strict X3D loader, 2D runtime, counterfactual branches, two scene directors, an action-conditioned JEPA with X3D-identity slots, a direct-supervision baseline, label-efficiency curves, violation-of-expectation (VoE) tests, and the X3D mutation test. One file, PyTorch, CPU. |
 | `poc/crossing/results.json` | The run the report is built from. |
+| `poc/crossing/estimated_slots.py` | Exact X3D identity vs identity estimated from pixels: a crowd of look-alikes, a SAM-style tracker with perfect or realistic masks, and a concept-mask-only arm. Results in `estimated_slots_results.json`. |
 | `tests/test_world.py` | Fast checks with no training: loader subset, determinism, branches, TimeSensor laws, X3D mutation, VoE clips. |
 | `lean/laws.json` | Each VoE family mapped to the law it breaks and the Lean theorem that states it, where one exists. |
 | `tools/loom_jepa.py` | Writes loom nodes and edges: Scene → Experiment → VoE suite → Law → Theorem. |
@@ -32,6 +33,9 @@ for c in 0:directed 0:uniform 1:directed 1:uniform; do
 python3 -I poc/crossing/x3d_jepa_poc.py --merge poc/crossing/parts/*.json
 python3 -I tools/build_report.py poc/crossing/results.json docs/style.css docs/index.html
 python3 -I tools/loom_jepa.py poc/crossing/results.json lean/laws.json loom/jepa-graph.json
+# exact vs estimated identity: 4 arms, then merge (the report picks it up)
+for m in exact tracker tracker_real concept; do python3 -I poc/crossing/estimated_slots.py --mode $m --seed 0 & done; wait
+python3 -I poc/crossing/estimated_slots.py --merge poc/crossing/parts_es/*.json
 ```
 
 ## Findings (3 seeds × 2 directors, CPU)
@@ -48,6 +52,11 @@ python3 -I tools/loom_jepa.py poc/crossing/results.json lean/laws.json loom/jepa
   went in together. The ablation shows the anti-collapse weight did the work; a monolithic latent did as
   well in this toy.
 - **X3D is load-bearing.** Deleting `Occluder_01` from the file takes hidden-pedestrian cases from 29% to 0%.
+- **Exact vs estimated identity** (4 arms × 3 seeds, crowd of 0-4 look-alikes). Surprise AUC is 0.81 with exact X3D
+  identity and 0.81 with a SAM-style tracker on perfect masks (identity kept 99% of the time). With realistic masks
+  (touching people merge, 10% misses), identity falls to 70% (56% in crowds) and surprise to 0.52, near chance. A
+  concept mask alone scores 0.44. Risk AUC is more forgiving: 0.98, 0.97, 0.95, 0.94. X3D's edge is exact identity
+  where perception breaks, not identity in general.
 
 ## Next
 

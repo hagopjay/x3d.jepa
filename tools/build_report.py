@@ -128,6 +128,64 @@ ctx = dict(
     chart_dr=line_chart("directed", "test_directed", "regret", "Directed → directed: decision regret (lower is better)", 0.0, round(max(cell("directed", a, n, "test_directed", "regret")[0] for a in ("jepa_probe", "direct") for n in budgets) * 1.5, 2), legend="high"),
     chart_voe=voe_chart(), table="\n".join(rows), style=STYLE,
 )
+# ---------- exact vs estimated identity (poc/crossing/estimated_slots_results.json, optional) ----------
+import os
+ESP = os.path.join(os.path.dirname(sys.argv[1]), "estimated_slots_results.json")
+ARMS = [("exact", "Exact X3D identity (DEF names)", "var(--red)"), ("tracker", "SAM-style tracker, perfect masks", "var(--slate)"),
+        ("tracker_real", "SAM-style tracker, realistic masks", "var(--amber)"), ("concept", "Concept mask only (all people, no instances)", "var(--mute)")]
+def es_section():
+    if not os.path.exists(ESP): return "", ""
+    parts = json.load(open(ESP))["parts"]
+    by = {a: [p for p in parts if p["mode"] == a] for a, _, _ in ARMS}
+    g = lambda a, fn: ms([fn(p) for p in by[a]])
+    nseeds = min(len(v) for v in by.values())
+    rows = []
+    for a, name, _ in ARMS:
+        ida = "1.00 (by construction)" if a == "exact" else ("n/a" if a == "concept" else f"{pm(g(a, lambda p: p['id_acc_test']))} (crowded {f(g(a, lambda p: p['id_acc_crowded'])[0])})")
+        rows.append(f"<tr><td>{name}</td><td>{ida}</td><td>{pm(g(a, lambda p: p['voe']['all']['auc']))}</td><td>{pm(g(a, lambda p: p['voe']['crowded']['auc']))}</td><td>{pm(g(a, lambda p: p['voe']['occluded']['auc']))}</td>"
+                    f"<td>{pm(g(a, lambda p: p['risk']['100']['all']['auc']))}</td><td>{pm(g(a, lambda p: p['risk']['1500']['all']['auc']))}</td><td>{pm(g(a, lambda p: p['risk']['1500']['crowded']['auc']))}</td></tr>")
+    # chart: VoE AUC all / crowded / occluded per arm
+    groups = [("all clips", "all"), ("crowded", "crowded"), ("occluded", "occluded"), ("clear", "clear")]
+    W, Hh, L, B, T = 680, 300, 50, 54, 20; gw = (W - L - 10) / len(groups); bw = gw / (len(ARMS) + 1)
+    Y = lambda v: T + (1 - v) * (Hh - T - B)
+    o = [f'<svg viewBox="0 0 {W} {Hh}" role="img" aria-label="Surprise AUC by identity source">']
+    for k in range(6):
+        v = k / 5; o.append(f'<line x1="{L}" x2="{W-10}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="currentColor" stroke-opacity=".12"/><text x="{L-8}" y="{Y(v)+4:.1f}" text-anchor="end" class="t2">{v:.1f}</text>')
+    o.append(f'<line x1="{L}" x2="{W-10}" y1="{Y(.5):.1f}" y2="{Y(.5):.1f}" stroke="currentColor" stroke-dasharray="4 4" stroke-opacity=".6"/>')
+    for i, (lab, key) in enumerate(groups):
+        gx = L + i * gw + bw / 2
+        for j, (a, name, col) in enumerate(ARMS):
+            m = g(a, lambda p: p["voe"][key]["auc"])[0]; x = gx + j * bw
+            o.append(f'<rect x="{x:.1f}" y="{Y(m):.1f}" width="{bw*0.86:.1f}" height="{Y(0)-Y(m):.1f}" fill="{col}"/><text x="{x+bw*0.43:.1f}" y="{Y(m)-5:.1f}" text-anchor="middle" class="t2">{m:.2f}</text>')
+        o.append(f'<text x="{gx+len(ARMS)*bw/2:.1f}" y="{Hh-B+18}" text-anchor="middle" class="t2">{lab}</text>')
+    lx, ly = L, Hh - 18
+    for a, name, col in ARMS:
+        short = {"exact": "exact X3D", "tracker": "tracker, perfect masks", "tracker_real": "tracker, realistic masks", "concept": "concept mask"}[a]
+        o.append(f'<rect x="{lx}" y="{ly}" width="10" height="10" fill="{col}"/><text x="{lx+14}" y="{ly+9}" class="t2">{short}</text>'); lx += 14 + 6.4 * len(short) + 22
+    o.append("</svg>")
+    E = lambda a, fn: f(g(a, fn)[0])
+    sec = f"""<section id="identity"><div class="wrap">
+<h2>Exact identity vs estimated identity</h2>
+<p class="dek">Vision is getting good at estimating who is who in video. So how much does a JEPA lose when its object slots come from a tracker instead of the scene graph? <b>In crowds, a lot. With perfect masks, very little.</b></p>
+<p>Same Crossing scene, plus 0 to 4 look-alike bystanders milling on both kerbs of the crossing. Only Ped_01 can reach the agent's path. Same network, same data, same training; only the source of the object slots changes (static scene / slot A / slot B):</p>
+<ul>
+<li><b>Exact:</b> slot A is Ped_01, from its DEF name.</li>
+<li><b>SAM-style tracker, perfect masks:</b> every visible person's exact mask, but anonymous. A memory tracker is prompted once on Ped_01, then follows the nearest mask to its predicted position and re-acquires after losing it. This is generous to vision.</li>
+<li><b>Tracker, realistic masks:</b> the same tracker, but people closer than 0.55 m merge into one mask and each person is missed 10% of the time. Both are the standard failure modes of instance segmentation.</li>
+<li><b>Concept mask only:</b> slot A holds every person, which is what a class-level "person" mask gives you.</li>
+</ul>
+<figure class="hero-fig"><div style="max-width:760px">{"".join(o)}</div><figcaption>Surprise AUC on Ped_01's impossible futures, by where the slots came from; the dashed line is chance. Mean over {nseeds} seeds (the test scenes are fixed, so identity accuracy does not vary by seed). "Crowded": a bystander within 1 m of Ped_01. "Occluded": Ped_01 was hidden in the last 1.5 s.</figcaption></figure>
+<div class="scroll"><table class="wide"><tr><th>Slots from</th><th>Identity accuracy</th><th>VoE AUC, all</th><th>VoE, crowded</th><th>VoE, occluded</th><th>Risk AUC @100</th><th>Risk AUC @1500</th><th>Risk @1500, crowded</th></tr>
+{"".join(rows)}</table></div>
+<div class="grid2">
+<div><h3>What it says</h3><p>A tracker with perfect masks keeps identity {E("tracker", lambda p: p["id_acc_test"])} of the time, and the JEPA loses little: surprise AUC {E("tracker", lambda p: p["voe"]["all"]["auc"])} against {E("exact", lambda p: p["voe"]["all"]["auc"])}. With realistic masks, identity drops to {E("tracker_real", lambda p: p["id_acc_test"])} ({E("tracker_real", lambda p: p["id_acc_crowded"])} in crowds). Surprise then falls to {E("tracker_real", lambda p: p["voe"]["all"]["auc"])}, near chance, because a swap looks exactly like a teleport. A concept mask alone scores {E("concept", lambda p: p["voe"]["all"]["auc"])}. Risk prediction is more forgiving, since the model can still see everyone: {E("tracker_real", lambda p: p["risk"]["1500"]["all"]["auc"])} and {E("concept", lambda p: p["risk"]["1500"]["all"]["auc"])} against {E("exact", lambda p: p["risk"]["1500"]["all"]["auc"])}.</p></div>
+<div><h3>What to press</h3><p>X3D's advantage is not "identity" in general. Good masks plus tracking recover most of it. The advantage is <b>exact identity exactly where perception breaks</b>: touching look-alikes, missed detections and re-entry after occlusion. Those are also where an agent's mistakes matter. Any test of whether a model understands individual people in a crowd needs ground truth that perception can't supply, and a scene graph supplies it. The perfect-mask arm is also the target to beat: it says what a vision stack must reach before it no longer needs the scene graph.</p></div>
+</div>
+<div class="x"><h4>Limits</h4><ul><li>The tracker is a simple motion-memory tracker over simulated masks, not SAM 2 or SAM 3 run on pixels; the realistic-mask rates (0.55 m merge, 10% miss) are assumptions, not measurements.</li><li>Top-down 2D, one occluder, small crowds. The next step is SAM 2/3 on x3d.wgpu renders of the same scene, where both the masks and the identity are estimated for real.</li></ul></div>
+</div></section>"""
+    return sec, '<a href="#identity">Exact vs estimated identity</a>'
+es_sec, es_nav = es_section()
+ctx["es_section"], ctx["es_nav"] = es_sec, es_nav
 tpl = open(sys.argv[4] if len(sys.argv) > 4 else __file__.replace("build_report.py", "report_template.html")).read()
 for k, v in ctx.items(): tpl = tpl.replace("{{" + k + "}}", str(v))
 assert "{{" not in tpl, tpl[tpl.index("{{"):tpl.index("{{") + 40]

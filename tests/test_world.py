@@ -63,6 +63,19 @@ def test_voe_clips_differ():
         assert np.abs(c["ok"] - c["bad"]).sum() > 0, c["kind"]
 
 
+def test_estimated_slots_tracker():
+    """Perfect masks keep identity; merged and missed masks lose it, most in crowds."""
+    import estimated_slots as E
+    s = P.load_x3d(SCENE)
+    acc = {}
+    for real in (False, True):
+        E.REAL = real
+        gs = [g for g in E.make_groups2(s, 80, 11, "tracker_real" if real else "tracker") if g["vis"]]
+        acc[real] = sum(bool(g["id_ok"]) for g in gs) / len(gs)
+    E.REAL = False
+    assert acc[False] > 0.95 and acc[True] < acc[False], acc
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in sorted(globals().items()):
