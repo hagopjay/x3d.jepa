@@ -1,0 +1,4 @@
+__pycache__/
+poc/crossing/parts/
+poc/crossing/results_quick.json
+poc/crossing/results_partial.json

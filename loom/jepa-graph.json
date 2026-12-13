@@ -1,0 +1,127 @@
+{
+ "nodes": [
+  {
+   "id": "Scene: crossing.x3d",
+   "kind": "X3DScene",
+   "sha": "423de40e2851"
+  },
+  {
+   "id": "Experiment: Crossing JEPA",
+   "kind": "Experiment",
+   "seeds": 3
+  },
+  {
+   "id": "VoE: teleport",
+   "kind": "EvalSuite",
+   "mean_auc": 0.91825
+  },
+  {
+   "id": "VoE: vanish",
+   "kind": "EvalSuite",
+   "mean_auc": 0.6321666666666667
+  },
+  {
+   "id": "VoE: time_reversal",
+   "kind": "EvalSuite",
+   "mean_auc": 0.8544499999999999
+  },
+  {
+   "id": "Law: TimeSensor elapsedTime never decreases (ISO/IEC 19775-1 8.4.1)",
+   "kind": "Law",
+   "status": "proved in x3d-spec; asserted in TimeSensor.tick"
+  },
+  {
+   "id": "X3D.Time.elapsed_mono",
+   "kind": "Theorem"
+  },
+  {
+   "id": "Law: TimeSensor fraction_changed lies in [0,1] and is positive after start (8.4.1)",
+   "kind": "Law",
+   "status": "proved in x3d-spec; asserted in TimeSensor.tick"
+  },
+  {
+   "id": "X3D.Time.frac_le_one",
+   "kind": "Theorem"
+  },
+  {
+   "id": "X3D.Time.frac_pos",
+   "kind": "Theorem"
+  },
+  {
+   "id": "Law: Continuity: a DEF'd body moves at most v_max * dt per step",
+   "kind": "Law",
+   "status": "runtime law; proposed X3DSpec/World/Continuity.lean"
+  },
+  {
+   "id": "Law: Permanence: an un-occluded DEF'd body stays in the scene graph and in view",
+   "kind": "Law",
+   "status": "runtime law; proposed X3DSpec/World/Permanence.lean (needs the occlusion test as a definition)"
+  },
+  {
+   "id": "Law: DEF names are unique in a scene (19775-1 4.4.3)",
+   "kind": "Law",
+   "status": "enforced by load_x3d"
+  },
+  {
+   "id": "X3D.Schema.no_name_clashes",
+   "kind": "Theorem"
+  }
+ ],
+ "edges": [
+  {
+   "src": "Scene: crossing.x3d",
+   "rel": "generates_data_for",
+   "dst": "Experiment: Crossing JEPA"
+  },
+  {
+   "src": "Experiment: Crossing JEPA",
+   "rel": "evaluated_by",
+   "dst": "VoE: teleport"
+  },
+  {
+   "src": "Experiment: Crossing JEPA",
+   "rel": "evaluated_by",
+   "dst": "VoE: vanish"
+  },
+  {
+   "src": "Experiment: Crossing JEPA",
+   "rel": "evaluated_by",
+   "dst": "VoE: time_reversal"
+  },
+  {
+   "src": "VoE: time_reversal",
+   "rel": "violates",
+   "dst": "Law: TimeSensor elapsedTime never decreases (ISO/IEC 19775-1 8.4.1)"
+  },
+  {
+   "src": "Law: TimeSensor elapsedTime never decreases (ISO/IEC 19775-1 8.4.1)",
+   "rel": "formalized_by",
+   "dst": "X3D.Time.elapsed_mono"
+  },
+  {
+   "src": "Law: TimeSensor fraction_changed lies in [0,1] and is positive after start (8.4.1)",
+   "rel": "formalized_by",
+   "dst": "X3D.Time.frac_le_one"
+  },
+  {
+   "src": "Law: TimeSensor fraction_changed lies in [0,1] and is positive after start (8.4.1)",
+   "rel": "formalized_by",
+   "dst": "X3D.Time.frac_pos"
+  },
+  {
+   "src": "VoE: teleport",
+   "rel": "violates",
+   "dst": "Law: Continuity: a DEF'd body moves at most v_max * dt per step"
+  },
+  {
+   "src": "VoE: vanish",
+   "rel": "violates",
+   "dst": "Law: Permanence: an un-occluded DEF'd body stays in the scene graph and in view"
+  },
+  {
+   "src": "Law: DEF names are unique in a scene (19775-1 4.4.3)",
+   "rel": "formalized_by",
+   "dst": "X3D.Schema.no_name_clashes"
+  }
+ ]
+}

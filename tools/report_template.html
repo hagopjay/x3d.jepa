@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X3D as a JEPA research bridge</title>
+<meta name="claude:search" content="An evaluation of X3D, x3d.wgpu, the Lean x3d-spec and loom as a controllable world and test bench for JEPA world models, with a working proof of concept: an X3D-authored crossing scene, counterfactual branches, an action-conditioned JEPA, label-efficiency curves, and violation-of-expectation tests tied to Lean-proved TimeSensor laws.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+{{style}}
+</head><body>
+<header><div class="wrap">
+<span class="tab">x3d.jepa · evaluation 1</span>
+<h1>X3D as a JEPA research bridge</h1>
+<p class="dek">A JEPA can't read heuristics. It can learn from worlds and be tested by them. <b>X3D is worth most to JEPA research as the scene graph that writes the world and grades the model</b>: every object has an identity, every counterfactual is one edited field, and the runtime's laws are written down, some of them proved in Lean. A small working proof of concept shows it: the scene trains a JEPA that needs about a tenth of the labels, and grades it with impossible futures. One finding went against my own first reading, and the report says so.</p>
+<p class="by">Sources: the six-round Arena discussion (ten model answers), the hagopjay repositories, the Lean x3d-spec package, and a {{seeds}}-seed CPU run of the proof of concept in <code>poc/crossing</code> (scene sha <code>{{sha}}</code>).</p>
+<div class="kf">
+<div>Violation-of-expectation, all kinds<b><span class="big">{{vall}}</span> AUC</b>mean of 6 runs; chance is 0.50, an untrained network scores 0.50</div>
+<div>World model vs "nothing changes"<b><span class="big">{{ratio}}×</span> lower error</b>action-shuffled error is {{shufratio}}× higher</div>
+<div>Label efficiency<b><span class="big">{{jdd90}}</span> AUC at 90 labels</b>frozen JEPA + probe; direct supervision needs ~900 labels for {{ddd900}}</div>
+<div>X3D load-bearing<b><span class="big">{{hid_orig}} → {{hid_gone}}</span></b>hidden-pedestrian cases when Occluder_01 is deleted from the file</div>
+</div>
+</div></header>
+<nav><div class="wrap scroll">
+<a href="#verdict">Verdict</a><a href="#advice">The Arena advice</a><a href="#repos">What exists</a><a href="#bridges">Bridges</a><a href="#poc">Proof of concept</a><a href="#surprise">The surprise</a><a href="#labels">Label efficiency</a><a href="#lean">Lean and loom</a><a href="#plan">Plan</a><a href="#pitch">The pitch</a>
+</div></nav>
+
+<section id="verdict"><div class="wrap">
+<h2>Verdict: where it pays, and where it's hype</h2>
+<p>JEPA is a training objective: predict the <em>embedding</em> of what comes next, given what you see and what you do. Nothing in that objective can ingest a rule. A perception skill reaches a JEPA through exactly four doors: the <b>data</b> it trains on, the <b>labels and tests</b> it's judged by, the <b>cost</b> its planner minimises, and auxiliary <b>losses</b>. Everything below is sorted by door.</p>
+<div class="scroll"><table class="wide">
+<tr><th>Claim</th><th>Rating</th><th>Why</th></tr>
+<tr><td>X3D scenes as a counterfactual test bench (vary one field, hold the rest)</td><td><span class="pill p-done">pays</span></td><td>Real video has no ground-truth intent and no "other take". Here, one edited field gives a paired test with an exact label. JEPA training loss doesn't track representation quality, so these probes are what you report.</td></tr>
+<tr><td>Object identity (DEF names) as latent slots</td><td><span class="pill p-work">not needed in this toy</span></td><td>The PoC's first JEPA ignored the pedestrian (the background bias H-JEPA reports on real DROID video [3]). Per-identity slots looked like the fix, but the ablation says the real fix was anti-collapse at VICReg's weight: a monolithic latent did as well. Vision is also closing in on <em>estimated</em> identity (SAM 3 [10]; C-JEPA runs on estimated slots [11]). What may still be durable is exact identity through occlusion and crowding, which the next experiment measures.</td></tr>
+<tr><td>Hidden state and causes (intent, attention, will-yield, which event caused which)</td><td><span class="pill p-done">durable</span></td><td>No improvement in vision puts these into pixels. A scene graph and its ROUTE graph hold them exactly, so they become probe targets and labels that video can't supply.</td></tr>
+<tr><td>Laws of the runtime as VoE labels (some proved in Lean)</td><td><span class="pill p-done">pays, shown here</span></td><td>Each "impossible" clip breaks one named law. The TimeSensor law is a theorem in x3d-spec (<code>X3D.Time.elapsed_mono</code>), so its label is backed by a proof, not just a script.</td></tr>
+<tr><td>Dense, exact action labels (HAnim joints, ROUTE events)</td><td><span class="pill p-now">likely pays</span></td><td>Action-conditioned data is V-JEPA 2's scarce input (62 hours of robot video for its action-conditioned predictor [2]). x3d.wgpu already plays HAnim motions and records byte-identical behaviour traces. Not tested here.</td></tr>
+<tr><td>Heuristics as planning-time cost terms (proxemics, safety constraints)</td><td><span class="pill p-now">likely pays</span></td><td>Cheap and needs no retraining. A wrong heuristic gives a bad cost term, not a corrupted model. The PoC's planner uses <code>progress − λ·risk</code>; social terms are the next step.</td></tr>
+<tr><td>Unlabelled X3D futures making labels go further</td><td><span class="pill p-done">pays, shown here</span></td><td>A frozen JEPA plus probe reaches {{jdd90}} risk AUC with 90 labels; the same architecture trained directly needs about 900 labels for {{ddd900}}. The gap closes by {{hi}} labels, as the hypothesis predicts.</td></tr>
+<tr><td>X3D-authored scenes as bulk <em>pretraining</em> data</td><td><span class="pill p-work">unproven</span></td><td>Competes with millions of hours of video. Worth it only where video can't supply the signal (identity, counterfactuals, actions). Treat as fine-tuning and evaluation data first.</td></tr>
+<tr><td>X3D as the format other labs adopt</td><td><span class="pill p-work">weak bet</span></td><td>glTF owns delivery, USD owns composition. Keep X3D as the authored source of truth and export glTF/USD on day one.</td></tr>
+<tr><td>"The JEPA learns the skill's heuristics"; plant and animal psychology in v1</td><td><span class="pill p-no">hype</span></td><td>No mechanism exists. Heuristics must be compiled into scenes, labels, costs or losses. Plant behaviour has no frame-rate dynamics to predict; animal affect isn't visible in pixels.</td></tr>
+</table></div>
+</div></section>
+
+<section id="advice"><div class="wrap">
+<h2>The Arena advice, reviewed</h2>
+<p>Six rounds and ten answers (Claude, GPT-6 and 6.1, Gemini, DeepSeek, GLM and two Muse models), from "would this help JEPA?" to a "Version 3" proof-of-concept program. The later rounds audit the earlier ones, and the discussion converges. What survived, and what didn't:</p>
+<div class="grid2">
+<div>
+<div class="find ok"><h4>Right: X3D's value is evaluation and supervision, not knowledge</h4><p>DeepSeek's door-by-door analysis (data, interfaces, cost, hierarchy, losses) is the most useful single answer. It also flagged the H-JEPA DROID result that predictive objectives keep the background and lose the moving agent, which this PoC then reproduced.</p></div>
+<div class="find ok"><h4>Right: the 2×2 design and label-efficiency curves</h4><p>JEPA vs direct supervision, crossed with directed vs uniform data, is a clean single-variable test. The Claude round's point that the future enters the weights during training (so test <em>label efficiency</em>, not "extra information") is the correct fix to an earlier round's overcorrection.</p></div>
+<div class="find ok"><h4>Right: make X3D load-bearing with a mutation test</h4><p>Implemented here: moving or deleting <code>Occluder_01</code> in the file changes the data.</p></div>
+</div>
+<div>
+<div class="find"><h4>Wrong: "glTF interactivity was ratified on August 28, 2026"</h4><p>Khronos's own press page says KHR_interactivity was <em>submitted</em> for ratification on 16 July 2026 and that ratification is ongoing [8]. Treat it as a near-standard, not a standard.</p></div>
+<div class="find"><h4>Hype: predicted results before any run</h4><p>Several answers printed outcome tables ("78% safe-pick", "75%+ ranking, near-misses halved") for code nobody had run. Every program in the file was marked untested or never ran, and one round found a determinism check that could never pass. None of those numbers is evidence.</p></div>
+<div class="find"><h4>Missing: the trap this PoC fell into</h4><p>No answer warned that a small moving object would be <em>ignored</em> by the latent, even with spatial tokens. They argued for spatial latents (correct, per DINO-WM [6]) but not for identity slots.</p></div>
+</div></div>
+</div></section>
+
+<section id="repos"><div class="wrap">
+<h2>What already exists in the repos</h2>
+<table>
+<tr><th>Where</th><th>What it is</th><th>Use</th></tr>
+<tr><td><code>hagopjay/jepa</code></td><td>A fork of keon/jepa with no local commits: single-file PyTorch I-JEPA, V-JEPA, V-JEPA 2 and 2-AC, V-JEPA 2.1, C-JEPA and LeWorldModel, with tutorials and a faithfulness table [9].</td><td>Reference implementations. C-JEPA's "oracle slots" are the same idea as X3D-identity slots; LeWorldModel's SIGReg is the next anti-collapse ablation.</td></tr>
+<tr><td><code>hagopjay/x3d.jepa</code></td><td>Created tonight, a README only.</td><td>Home for this work (PR bundle in this delivery).</td></tr>
+<tr><td>"jepa-bridge" Colab runs</td><td>Referenced as a pattern by <code>x3d.loom/x3d.physics/mujoco-bridge</code> (<code>work/jepa-bridge/build_notebook.py</code>: self-contained notebook, smoke-to-full profiles, results to Drive) and by the x3d.demo G4 bake runbooks ("the JEPA notebook found Cycles re-creating its GPU session per frame").</td><td><b>Not found in any repository this session can read.</b> It's probably in a private repo or in <code>My Drive/x3d.io</code>. Point me at it and I'll fold it in.</td></tr>
+<tr><td><code>x3d.lab</code> notebooks</td><td>The Colab notebook directory (MCP, GPU, Unreal fidelity, Foundry).</td><td>No JEPA notebook on any branch; the natural home for a Colab G4 version of the PoC.</td></tr>
+</table>
+</div></section>
+
+<section id="bridges"><div class="wrap">
+<h2>The bridges, concretely</h2>
+<div class="grid3">
+<div class="card"><h3>x3d.wgpu as the world</h3><div class="who">Rung B</div><p><code>render --time</code> is reproducible; physics runs fixed 1/60 s Rapier steps; behaviour recordings are byte-identical across runs; HAnim motions and poses play; <code>--truth</code> path-traces the same scene. That's a deterministic generator with photometric ground truth. The PoC's 2D runtime is the stand-in to swap out.</p></div>
+<div class="card"><h3>Lean x3d-spec as the law</h3><div class="who">labels and guards</div><p>57 theorems: event cascade termination and order independence, the binding stack, TimeSensor semantics, quaternions, transforms, BRDF reciprocity. They give (1) runtime assertions in the generator, (2) VoE families that break one named law, and (3) the oracle already used against x3d.wgpu (632 bind mismatches found and fixed).</p></div>
+<div class="card"><h3>loom as the record</h3><div class="who">provenance</div><p><code>tools/loom_jepa.py</code> writes Scene → Experiment → VoE suite → Law → Theorem nodes, joined to the x3d-spec theorem ids that <code>loom-graph.json</code> already exports. A claim about a model links to the scene hash and the proof it was graded by.</p></div>
+<div class="card"><h3>mujoco-bridge for scale</h3><div class="who">Colab G4</div><p>Batched MJX/Warp rollouts (smoke 8 to full 9,600 worlds) in the same notebook pattern. Counterfactual branching is "restore state, change one action", which batched simulators do natively.</p></div>
+<div class="card"><h3>blender-io / blenderizer for realism</h3><div class="who">Rung C</div><p>The same X3D scene baked in Cycles gives the appearance shift. The test that matters is whether a JEPA trained on Rung B keeps its probe accuracy and VoE AUC when only the renderer changes.</p></div>
+<div class="card"><h3>glTF / USD for reach</h3><div class="who">adoption</div><p>Export every scenario. KHR_interactivity, once ratified, can carry the behaviour graph to web runtimes; USD carries it to Isaac Sim. X3D stays the authored, diffable, ISO source.</p></div>
+</div>
+</div></section>
+
+<section id="poc"><div class="wrap">
+<h2>The proof of concept</h2>
+<p><code>poc/crossing/x3d_jepa_poc.py</code>, one file of PyTorch, runs on CPU. <code>crossing.x3d</code> holds the corridor, an occluder, the pedestrian lane and a <code>TimeSensor</code>. A strict loader rejects anything outside its subset (rejection test: {{rej}}). An agent walks the corridor; a pedestrian crosses, sometimes hidden. Attentive pedestrians face the agent (a visible cue) and yield; inattentive ones don't.</p>
+<ul>
+<li><b>Counterfactual branches.</b> From one saved state, continue / slow / stop each play for 0.9 s; near-miss and progress labels are exact. Determinism check: {{det}}.</li>
+<li><b>Two directors.</b> Uniform timing, or timing cast so the pedestrian reaches the agent's path near the agent. Directed casting gives {{fc_dir}} outcome-changing decisions (uniform {{fc_uni}}) and a {{rr_dir}} near-miss rate (uniform {{rr_uni}}).</li>
+<li><b>JEPA.</b> Spatial 8×8 latent, FiLM action conditioning, stop-gradient target, VICReg variance and covariance at VICReg's own weight, and an encoder slot per X3D identity (static geometry, pedestrian; ablated below). It trains on unlabelled futures only.</li>
+<li><b>Checks.</b> World-model error {{pe}} against {{pers}} for "nothing changes" and {{shuf}} with the action shuffled; without the action input, error is {{noact_pe}}. Latent effective rank is {{erank}} of 32.</li>
+<li><b>X3D mutation test.</b> Hidden-pedestrian cases: {{hid_orig}} as authored, {{hid_moved}} with the occluder moved to the other side, {{hid_gone}} with it deleted.</li>
+</ul>
+<p>{{seeds}} seeds × 2 directors; label budgets {{budgets}}; about {{elapsed}} minutes per cell on one CPU thread. <code>tests/test_world.py</code> checks the world without training.</p>
+</div></section>
+
+<section id="surprise"><div class="wrap">
+<h2>The surprise</h2>
+<p>Violation of expectation is how intuitive physics is tested in infants and, recently, in V-JEPA: show a possible and an impossible continuation, and measure the model's prediction error ("surprise") [4]. Here each impossible clip breaks one law: the pedestrian <b>teleports</b> 1.6 m (continuity), <b>vanishes</b> in plain view (permanence), or retraces its path as if its <b>clock ran backwards</b> (<code>X3D.Time.elapsed_mono</code>, proved in the Lean package).</p>
+<figure class="hero-fig"><div style="max-width:720px">{{chart_voe}}</div><figcaption>Surprise AUC on the seed-0 directed run, where the ablations ran: 1.0 means every impossible clip was more surprising than its possible twin. Over all six runs, the slotted JEPA scores teleport {{tele}}, vanish {{van}}, clock backwards {{trev}}.</figcaption></figure>
+<div class="grid2">
+<div><h3>What happened first</h3><p>The first JEPA scored at chance. A diagnostic showed why: deleting the pedestrian from the input moved the latent by about a tenth of the model's own prediction error. The pedestrian covers about 1 of 64 latent cells; the walls carry the loss, and the cheapest good solution is to ignore the person. This is the failure H-JEPA reports on real robot video, in miniature [3]. Drawing the pedestrian larger didn't fix it, and weighting its loss made its part of the latent collapse to a constant.</p></div>
+<div><h3>What fixed it, and what didn't</h3><p>Two changes went in together: an encoder slot per X3D identity, and anti-collapse terms at VICReg's own weight (25, not 1). With both, impossible clips are caught: teleport {{tele}}, vanish {{van}}, time reversal {{trev}}. <b>The ablation then removed the slots</b>, and the same JEPA with one monolithic latent scored {{ns_tele}}, {{ns_van}} and {{ns_trev}} on the same seed (all kinds {{ns_all}} against {{vall_s0}} with slots). So the fix was the anti-collapse weight. X3D identity was <em>not</em> needed in this toy, and the report doesn't claim otherwise. Vanishing is the weakest family: a pedestrian that disappears leaves less error than one that is misplaced.</p></div>
+</div>
+</div></section>
+
+<section id="labels"><div class="wrap">
+<h2>Label efficiency: the honest part</h2>
+<p>The JEPA hypothesis is that unlabelled futures make each labelled outcome go further. A frozen JEPA with a small probe should beat a same-architecture supervised model at low label counts, and the gap should close as labels grow. <b>That is what happened.</b> Trained on directed scenes and tested on uniform ones (a stand-in for an independent test director), the risk AUC was:</p>
+<ul>
+<li>JEPA {{j90}} vs direct {{d90}} at 90 labels.</li>
+<li>JEPA {{j300}} vs direct {{d300}} at 300 labels.</li>
+<li>JEPA {{j2k}} vs direct {{d2k}} at {{hi}} labels, where the curves meet.</li>
+</ul>
+<p>On directed tests, the JEPA reaches {{jdd90}} with 90 labels, a level the direct model needs about 900 labels to reach ({{ddd900}}). That is roughly a tenfold saving in this toy.</p>
+<p><b>The director.</b> Directed casting gives {{fc_dir}} outcome-changing decisions against {{fc_uni}} for uniform timing. At {{hi}} labels, models trained on directed scenes do better on directed (hard) tests. Direct AUC is {{dir_dd_direct}} against {{uni_dd_direct}} for uniform training, and JEPA regret is {{dir_dd_rj}} against {{uni_dd_rj}}. On uniform tests they are no better (direct {{dir_uu_direct}} against {{uni_uu_direct}}). That is the in-distribution half of the director claim. The real test is an independently written Director B.</p>
+<div class="grid2"><figure>{{chart_du}}</figure><figure>{{chart_uu}}</figure></div>
+<figure style="max-width:600px">{{chart_dr}}<figcaption>Decision regret against the exact counterfactual outcome. Planner: argmax(progress − 1.5·risk) over the three branches.</figcaption></figure>
+<details><summary>Every cell (mean ± sd over seeds)</summary><div class="scroll"><table class="wide"><tr><th>train</th><th>test</th><th>labels</th><th>JEPA AUC</th><th>direct AUC</th><th>JEPA regret</th><th>direct regret</th></tr>
+{{table}}</table></div></details>
+<div class="x"><h4>Read with care</h4><ul><li>In simulation, labels are free, so the scarcity is staged. It stands in for real annotation cost.</li><li>Ignore the {{lo}}-label point. Ten decision groups often contain no near-miss at all, so the direct model can only output a constant (AUC 0.50), and the JEPA probe's score there mostly reflects its frozen features with a barely trained head. The informative range starts at 90 labels.</li><li>The risk probe reads one predicted latent; near-miss outcomes that hinge on an unseen pedestrian are irreducible, and no model should score well on them.</li><li>Three seeds and a toy world. These curves say whether the machinery works, not how JEPA scales.</li></ul></div>
+</div></section>
+
+<section id="lean"><div class="wrap">
+<h2>Dovetailing with the Lean work</h2>
+<table>
+<tr><th>VoE family / guard</th><th>Law</th><th>Lean status</th></tr>
+<tr><td>time_reversal</td><td>TimeSensor elapsedTime never decreases (19775-1 8.4.1)</td><td><code>X3D.Time.elapsed_mono</code>, proved; asserted on every tick</td></tr>
+<tr><td>runtime guard</td><td>fraction in [0,1], positive after start</td><td><code>X3D.Time.frac_le_one</code>, <code>frac_pos</code>, proved; asserted</td></tr>
+<tr><td>teleport</td><td>a DEF'd body moves at most v<sub>max</sub>·dt per step</td><td>runtime law; proposed <code>X3DSpec/World/Continuity.lean</code></td></tr>
+<tr><td>vanish</td><td>an un-occluded DEF'd body stays present and visible</td><td>runtime law; proposed <code>Permanence.lean</code> (needs the occlusion test as a definition)</td></tr>
+<tr><td>loader guard</td><td>DEF names are unique (4.4.3)</td><td>schema analogue <code>X3D.Schema.no_name_clashes</code>; enforced by the loader</td></tr>
+</table>
+<p>The pattern generalises. Each proved invariant (cascade order independence, bind-stack events, quaternion rotation composition, transform composition) is a family of impossible clips the generator can produce on demand, with a label backed by a kernel-checked proof. The fan-in counterexample (<code>X3D.fan_in_order_dependent</code>) is the reverse case: an outcome the standard leaves open. A model that is "surprised" there has learned an implementation's habit, not a law. <code>lean/laws.json</code> holds this mapping; <code>tools/loom_jepa.py</code> turns it into loom edges.</p>
+</div></section>
+
+<section id="plan"><div class="wrap">
+<h2>Plan, with gates</h2>
+<div class="tl">
+<div class="r"><b>Week 1</b><p>Swap the 2D runtime for x3d.wgpu headless frames of the same <code>crossing.x3d</code> (Rung B). Gate: tests pass, the world model beats persistence, VoE AUC stays above 0.8.</p></div>
+<div><b>Week 2</b><p>Colab G4 notebook in x3d.lab in the jepa-bridge pattern: 10× data, 5 seeds, the SIGReg ablation from <code>hagopjay/jepa</code>. Gate: label-efficiency curves separate beyond seed noise, or the null result is written up.</p></div>
+<div><b>Week 3</b><p>Director B: a second, independently written scene grammar for the test set; active casting by ensemble disagreement. Gate: the directed gain holds on Director B's scenes.</p></div>
+<div class="r"><b>Week 3½</b><p>The moat measurement: replace the exact X3D slots with slots <em>estimated</em> from the rendered frames (SAM-style masks or a VideoSAUR-style encoder), and report the drop in VoE AUC and risk AUC on occluded and crowded cases. That gap is X3D's advantage in a single number. If it is near zero, say so.</p></div>
+<div><b>Week 4</b><p>HAnim pedestrians, and the two new Lean modules (Continuity, Permanence) so every VoE family is backed by a theorem. Gate: a 2-page note with the loom graph of every claim.</p></div>
+</div>
+</div></section>
+
+<section id="pitch"><div class="wrap">
+<h2>The pitch, in one paragraph</h2>
+<div class="x"><p>JEPA world models learn to predict consequences in an abstract space. Their weak points are well documented: scarce action-labelled experience, no controlled way to test physical or social understanding, and a training loss that drops small moving agents in favour of the background. A declarative X3D scene addresses all three. It provides exact action and event labels, one-field counterfactuals, and object identity the model can be organised around. Its runtime laws are written in an ISO standard, and some are proved in Lean. In a small, working proof of concept, a JEPA trained on an X3D scene's unlabelled futures needed about a tenth of the labels of a supervised model, and the scene's laws caught the model's mistakes about the people in it.</p></div>
+</div></section>
+
+<footer><div class="wrap">
+<ol>
+<li>The Arena discussion (uploaded as <code>Arena _jepa.mhtml</code>): six rounds, ten model answers.</li>
+<li><a href="https://arxiv.org/abs/2506.09985">V-JEPA 2</a> (2025).</li>
+<li><a href="https://alphaxiv.org/abs/2610.06805">H-JEPA: End-to-End Learning of Hierarchical World Models for Visual Planning</a> (Oct 2026): AntMaze 18% → 73%; on DROID a predictive model "can keep stable background and lose the moving robot" without inverse-dynamics supervision.</li>
+<li><a href="https://arxiv.org/abs/2502.11831">Intuitive physics understanding emerges from self-supervised pretraining on natural videos</a> (2025).</li>
+<li><a href="https://arxiv.org/abs/2502.14819">PLDM: planning with latent dynamics models</a> (2025).</li>
+<li><a href="https://arxiv.org/abs/2411.04983">DINO-WM</a> (2024).</li>
+<li><a href="https://arxiv.org/abs/2511.08544">LeJEPA / SIGReg</a> (2025).</li>
+<li>Khronos, <a href="https://www.khronos.org/news/press/gltf-interactivity-extension-submitted-for-ratification">glTF Interactivity Extension Submitted for Ratification</a> (16 July 2026).</li>
+<li><code>hagopjay/jepa</code> (fork of keon/jepa), <code>x3d.loom/x3d.physics/mujoco-bridge/PLAN.md</code>, <code>x3d.wgpu/README.md</code>, <code>lean-evaluation/x3d-spec</code>.</li>
+<li>Meta FAIR, <a href="https://ai.meta.com/research/publications/sam-3-segment-anything-with-concepts/">SAM 3: Segment Anything with Concepts</a> (ICLR 2026).</li>
+<li>Nam et al., <a href="https://arxiv.org/abs/2602.11389">Causal-JEPA: learning world models through object-level latent masking</a> (2026): slots from VideoSAUR over DINOv2; about +20 points counterfactual accuracy on CLEVRER.</li>
+</ol>
+<p>Built by <code>tools/build_report.py</code> from <code>poc/crossing/results.json</code>; every PoC number on this page comes from that file.</p>
+</div></footer>
+</body></html>

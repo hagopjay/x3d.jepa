@@ -1,0 +1,15 @@
+{
+ "about": "Each violation-of-expectation (VoE) family in poc/crossing breaks one named law. Where the law is already a theorem in the Lean x3d-spec package (lean-evaluation/x3d-spec, 57 theorems), the theorem is named; otherwise the law is asserted in the runtime and is a candidate for a new Lean module.",
+ "laws": [
+  {"voe": "time_reversal", "law": "TimeSensor elapsedTime never decreases (ISO/IEC 19775-1 8.4.1)",
+   "lean": "X3D.Time.elapsed_mono", "status": "proved in x3d-spec; asserted in TimeSensor.tick"},
+  {"voe": null, "law": "TimeSensor fraction_changed lies in [0,1] and is positive after start (8.4.1)",
+   "lean": ["X3D.Time.frac_le_one", "X3D.Time.frac_pos"], "status": "proved in x3d-spec; asserted in TimeSensor.tick"},
+  {"voe": "teleport", "law": "Continuity: a DEF'd body moves at most v_max * dt per step",
+   "lean": null, "status": "runtime law; proposed X3DSpec/World/Continuity.lean"},
+  {"voe": "vanish", "law": "Permanence: an un-occluded DEF'd body stays in the scene graph and in view",
+   "lean": null, "status": "runtime law; proposed X3DSpec/World/Permanence.lean (needs the occlusion test as a definition)"},
+  {"voe": null, "law": "DEF names are unique in a scene (19775-1 4.4.3)",
+   "lean": "X3D.Schema.no_name_clashes (schema-level analogue)", "status": "enforced by load_x3d"}
+ ]
+}
