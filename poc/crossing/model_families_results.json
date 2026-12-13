@@ -1,0 +1,805 @@
+{
+ "parts": [
+  {
+   "seed": 0,
+   "n": 2000,
+   "ep": 16,
+   "device": "cpu",
+   "families": {
+    "jepa": {
+     "train_s": 113.23079681396484,
+     "voe": {
+      "latent": {
+       "all": 0.8899444444444444,
+       "teleport": 0.9486,
+       "vanish": 0.8101,
+       "time_reversal": 0.9142
+      }
+     },
+     "diag": {
+      "pred_err": 0.1393483430147171,
+      "action_shuffled_err": 0.31940072774887085,
+      "persistence_err": 0.33697509765625,
+      "effective_rank": 26.95343017578125
+     },
+     "risk": {
+      "90": {
+       "directed": {
+        "auc": 0.9638185184435766,
+        "brier": 0.04721623659133911,
+        "regret": 0.07500000000000005,
+        "safe_pick_contrastive": 0.4782608695652174,
+        "near_miss_rate_of_picks": 0.10000000149011612
+       },
+       "uniform": {
+        "auc": 0.9689359328516787,
+        "brier": 0.02291729301214218,
+        "regret": 0.042400000000000035,
+        "safe_pick_contrastive": 0.2777777777777778,
+        "near_miss_rate_of_picks": 0.04399999976158142
+       }
+      },
+      "300": {
+       "directed": {
+        "auc": 0.9793230610469233,
+        "brier": 0.03694946691393852,
+        "regret": 0.061999999999999944,
+        "safe_pick_contrastive": 0.34782608695652173,
+        "near_miss_rate_of_picks": 0.10999999940395355
+       },
+       "uniform": {
+        "auc": 0.983478538036549,
+        "brier": 0.021717609837651253,
+        "regret": 0.022899999999999972,
+        "safe_pick_contrastive": 0.3333333333333333,
+        "near_miss_rate_of_picks": 0.03799999877810478
+       }
+      },
+      "2000": {
+       "directed": {
+        "auc": 0.9893542218894802,
+        "brier": 0.022188007831573486,
+        "regret": 0.04559999999999997,
+        "safe_pick_contrastive": 0.5434782608695652,
+        "near_miss_rate_of_picks": 0.0860000029206276
+       },
+       "uniform": {
+        "auc": 0.9933861028474288,
+        "brier": 0.012507944367825985,
+        "regret": 0.023899999999999994,
+        "safe_pick_contrastive": 0.4444444444444444,
+        "near_miss_rate_of_picks": 0.03200000151991844
+       }
+      }
+     }
+    },
+    "generative": {
+     "train_s": 791.2699022293091,
+     "voe": {
+      "latent": {
+       "all": 0.6174722222222222,
+       "teleport": 0.6229,
+       "vanish": 0.64665,
+       "time_reversal": 0.5882
+      },
+      "pixel": {
+       "all": 0.7483,
+       "teleport": 0.7431,
+       "vanish": 0.7387,
+       "time_reversal": 0.7663
+      }
+     },
+     "diag": {
+      "pred_err": 4.9927449226379395,
+      "action_shuffled_err": 5.087006568908691,
+      "persistence_err": 0.6346403360366821,
+      "effective_rank": 10.19089412689209
+     },
+     "risk": {
+      "90": {
+       "directed": {
+        "auc": 0.9615725096618847,
+        "brier": 0.05106288567185402,
+        "regret": 0.09730000000000015,
+        "safe_pick_contrastive": 0.45652173913043476,
+        "near_miss_rate_of_picks": 0.08799999952316284
+       },
+       "uniform": {
+        "auc": 0.9659211644708883,
+        "brier": 0.0262374859303236,
+        "regret": 0.04960000000000007,
+        "safe_pick_contrastive": 0.2777777777777778,
+        "near_miss_rate_of_picks": 0.03400000184774399
+       }
+      },
+      "300": {
+       "directed": {
+        "auc": 0.9679614941016976,
+        "brier": 0.04830392450094223,
+        "regret": 0.0786,
+        "safe_pick_contrastive": 0.3695652173913043,
+        "near_miss_rate_of_picks": 0.10000000149011612
+       },
+       "uniform": {
+        "auc": 0.9815129621759456,
+        "brier": 0.02615743689239025,
+        "regret": 0.03320000000000001,
+        "safe_pick_contrastive": 0.2777777777777778,
+        "near_miss_rate_of_picks": 0.02800000086426735
+       }
+      },
+      "2000": {
+       "directed": {
+        "auc": 0.9759338135610368,
+        "brier": 0.04006032645702362,
+        "regret": 0.059800000000000006,
+        "safe_pick_contrastive": 0.5434782608695652,
+        "near_miss_rate_of_picks": 0.08799999952316284
+       },
+       "uniform": {
+        "auc": 0.9841027411814705,
+        "brier": 0.017034079879522324,
+        "regret": 0.030400000000000003,
+        "safe_pick_contrastive": 0.4444444444444444,
+        "near_miss_rate_of_picks": 0.029999999329447746
+       }
+      }
+     }
+    },
+    "contrastive": {
+     "train_s": 145.2292022705078,
+     "voe": {
+      "latent": {
+       "all": 0.6000666666666666,
+       "teleport": 0.5996,
+       "vanish": 0.6113,
+       "time_reversal": 0.5948
+      }
+     },
+     "diag": {
+      "pred_err": 0.7971917986869812,
+      "action_shuffled_err": 0.8880815505981445,
+      "persistence_err": 0.16006337106227875,
+      "effective_rank": 18.69762420654297
+     },
+     "risk": {
+      "90": {
+       "directed": {
+        "auc": 0.590009813641974,
+        "brier": 0.0928148403763771,
+        "regret": 0.08749999999999997,
+        "safe_pick_contrastive": 0.10869565217391304,
+        "near_miss_rate_of_picks": 0.1379999965429306
+       },
+       "uniform": {
+        "auc": 0.5689810879728007,
+        "brier": 0.04264084994792938,
+        "regret": 0.03699999999999999,
+        "safe_pick_contrastive": 0.05555555555555555,
+        "near_miss_rate_of_picks": 0.052000001072883606
+       }
+      },
+      "300": {
+       "directed": {
+        "auc": 0.8729057485684223,
+        "brier": 0.06503414362668991,
+        "regret": 0.09530000000000004,
+        "safe_pick_contrastive": 0.2826086956521739,
+        "near_miss_rate_of_picks": 0.11800000071525574
+       },
+       "uniform": {
+        "auc": 0.9098756906077348,
+        "brier": 0.02853676863014698,
+        "regret": 0.039000000000000014,
+        "safe_pick_contrastive": 0.2222222222222222,
+        "near_miss_rate_of_picks": 0.041999999433755875
+       }
+      },
+      "2000": {
+       "directed": {
+        "auc": 0.9791814208534834,
+        "brier": 0.03593691438436508,
+        "regret": 0.06810000000000005,
+        "safe_pick_contrastive": 0.5652173913043478,
+        "near_miss_rate_of_picks": 0.08799999952316284
+       },
+       "uniform": {
+        "auc": 0.9843285167870803,
+        "brier": 0.02337566576898098,
+        "regret": 0.03450000000000001,
+        "safe_pick_contrastive": 0.2777777777777778,
+        "near_miss_rate_of_picks": 0.03200000151991844
+       }
+      }
+     }
+    },
+    "direct": {
+     "risk": {
+      "90": {
+       "directed": {
+        "auc": 0.8141023046882904,
+        "brier": 0.0988188236951828,
+        "regret": 0.09669999999999997,
+        "safe_pick_contrastive": 0.043478260869565216,
+        "near_miss_rate_of_picks": 0.14399999380111694
+       },
+       "uniform": {
+        "auc": 0.7994050148746281,
+        "brier": 0.04943199083209038,
+        "regret": 0.05649999999999999,
+        "safe_pick_contrastive": 0.0,
+        "near_miss_rate_of_picks": 0.05400000140070915
+       }
+      },
+      "300": {
+       "directed": {
+        "auc": 0.9412774933732624,
+        "brier": 0.057114582508802414,
+        "regret": 0.07299999999999987,
+        "safe_pick_contrastive": 0.0,
+        "near_miss_rate_of_picks": 0.14800000190734863
+       },
+       "uniform": {
+        "auc": 0.9379648321291968,
+        "brier": 0.03663165122270584,
+        "regret": 0.027899999999999935,
+        "safe_pick_contrastive": 0.0,
+        "near_miss_rate_of_picks": 0.05400000140070915
+       }
+      },
+      "2000": {
+       "directed": {
+        "auc": 0.9921667914449324,
+        "brier": 0.020999357104301453,
+        "regret": 0.048199999999999986,
+        "safe_pick_contrastive": 0.5652173913043478,
+        "near_miss_rate_of_picks": 0.0860000029206276
+       },
+       "uniform": {
+        "auc": 0.9953118359541011,
+        "brier": 0.009249548427760601,
+        "regret": 0.017299999999999975,
+        "safe_pick_contrastive": 0.4444444444444444,
+        "near_miss_rate_of_picks": 0.03200000151991844
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "n": 2000,
+   "ep": 16,
+   "device": "cpu",
+   "families": {
+    "jepa": {
+     "train_s": 113.15807151794434,
+     "voe": {
+      "latent": {
+       "all": 0.8207666666666666,
+       "teleport": 0.9351,
+       "vanish": 0.6709,
+       "time_reversal": 0.8675
+      }
+     },
+     "diag": {
+      "pred_err": 0.14451518654823303,
+      "action_shuffled_err": 0.32590657472610474,
+      "persistence_err": 0.34823599457740784,
+      "effective_rank": 27.109296798706055
+     },
+     "risk": {
+      "90": {
+       "directed": {
+        "auc": 0.962918091499565,
+        "brier": 0.053386036306619644,
+        "regret": 0.0999000000000002,
+        "safe_pick_contrastive": 0.41304347826086957,
+        "near_miss_rate_of_picks": 0.10000000149011612
+       },
+       "uniform": {
+        "auc": 0.9654032086697832,
+        "brier": 0.04135691002011299,
+        "regret": 0.07470000000000027,
+        "safe_pick_contrastive": 0.5,
+        "near_miss_rate_of_picks": 0.03200000151991844
+       }
+      },
+      "300": {
+       "directed": {
+        "auc": 0.9731465368972704,
+        "brier": 0.039308127015829086,
+        "regret": 0.049599999999999964,
+        "safe_pick_contrastive": 0.43478260869565216,
+        "near_miss_rate_of_picks": 0.1080000028014183
+       },
+       "uniform": {
+        "auc": 0.9662797492562686,
+        "brier": 0.023472193628549576,
+        "regret": 0.02859999999999999,
+        "safe_pick_contrastive": 0.3333333333333333,
+        "near_miss_rate_of_picks": 0.041999999433755875
+       }
+      },
+      "2000": {
+       "directed": {
+        "auc": 0.9812959065984096,
+        "brier": 0.028141625225543976,
+        "regret": 0.05450000000000003,
+        "safe_pick_contrastive": 0.5869565217391305,
+        "near_miss_rate_of_picks": 0.09399999678134918
+       },
+       "uniform": {
+        "auc": 0.9945813854653633,
+        "brier": 0.011146039701998234,
+        "regret": 0.022500000000000006,
+        "safe_pick_contrastive": 0.5555555555555556,
+        "near_miss_rate_of_picks": 0.03200000151991844
+       }
+      }
+     }
+    },
+    "generative": {
+     "train_s": 1003.1751737594604,
+     "voe": {
+      "latent": {
+       "all": 0.5532166666666667,
+       "teleport": 0.563,
+       "vanish": 0.5711,
+       "time_reversal": 0.52675
+      },
+      "pixel": {
+       "all": 0.7378722222222223,
+       "teleport": 0.74065,
+       "vanish": 0.7379,
+       "time_reversal": 0.7388
+      }
+     },
+     "diag": {
+      "pred_err": 6.955165386199951,
+      "action_shuffled_err": 7.14063024520874,
+      "persistence_err": 1.3153890371322632,
+      "effective_rank": 13.381922721862793
+     },
+     "risk": {
+      "90": {
+       "directed": {
+        "auc": 0.9448716132818032,
+        "brier": 0.0905943363904953,
+        "regret": 0.09990000000000003,
+        "safe_pick_contrastive": 0.17391304347826086,
+        "near_miss_rate_of_picks": 0.12399999797344208
+       },
+       "uniform": {
+        "auc": 0.9635571610709732,
+        "brier": 0.0515114963054657,
+        "regret": 0.06210000000000007,
+        "safe_pick_contrastive": 0.0,
+        "near_miss_rate_of_picks": 0.04800000041723251
+       }
+      },
+      "300": {
+       "directed": {
+        "auc": 0.9645570708807997,
+        "brier": 0.053223367780447006,
+        "regret": 0.05499999999999996,
+        "safe_pick_contrastive": 0.43478260869565216,
+        "near_miss_rate_of_picks": 0.09200000017881393
+       },
+       "uniform": {
+        "auc": 0.9698921589460263,
+        "brier": 0.026609858497977257,
+        "regret": 0.021799999999999976,
+        "safe_pick_contrastive": 0.3888888888888889,
+        "near_miss_rate_of_picks": 0.03400000184774399
+       }
+      },
+      "2000": {
+       "directed": {
+        "auc": 0.9875331336881082,
+        "brier": 0.02655664086341858,
+        "regret": 0.04660000000000005,
+        "safe_pick_contrastive": 0.7391304347826086,
+        "near_miss_rate_of_picks": 0.07599999755620956
+       },
+       "uniform": {
+        "auc": 0.986878453038674,
+        "brier": 0.017489420250058174,
+        "regret": 0.02280000000000002,
+        "safe_pick_contrastive": 0.5555555555555556,
+        "near_miss_rate_of_picks": 0.029999999329447746
+       }
+      }
+     }
+    },
+    "contrastive": {
+     "train_s": 100.0454478263855,
+     "voe": {
+      "latent": {
+       "all": 0.6176555555555555,
+       "teleport": 0.6288,
+       "vanish": 0.6194,
+       "time_reversal": 0.6112
+      }
+     },
+     "diag": {
+      "pred_err": 0.8532343506813049,
+      "action_shuffled_err": 0.9368738532066345,
+      "persistence_err": 0.144968643784523,
+      "effective_rank": 19.49033546447754
+     },
+     "risk": {
+      "90": {
+       "directed": {
+        "auc": 0.8807414864126586,
+        "brier": 0.07456842809915543,
+        "regret": 0.08549999999999996,
+        "safe_pick_contrastive": 0.15217391304347827,
+        "near_miss_rate_of_picks": 0.1340000033378601
+       },
+       "uniform": {
+        "auc": 0.8451843391415215,
+        "brier": 0.03847354277968407,
+        "regret": 0.04530000000000001,
+        "safe_pick_contrastive": 0.1111111111111111,
+        "near_miss_rate_of_picks": 0.05000000074505806
+       }
+      },
+      "300": {
+       "directed": {
+        "auc": 0.8609927965844479,
+        "brier": 0.08039510995149612,
+        "regret": 0.07519999999999996,
+        "safe_pick_contrastive": 0.17391304347826086,
+        "near_miss_rate_of_picks": 0.12800000607967377
+       },
+       "uniform": {
+        "auc": 0.8689173395665108,
+        "brier": 0.0315406359732151,
+        "regret": 0.04200000000000006,
+        "safe_pick_contrastive": 0.16666666666666666,
+        "near_miss_rate_of_picks": 0.03999999910593033
+       }
+      },
+      "2000": {
+       "directed": {
+        "auc": 0.9748259849052022,
+        "brier": 0.04137250408530235,
+        "regret": 0.06300000000000006,
+        "safe_pick_contrastive": 0.5869565217391305,
+        "near_miss_rate_of_picks": 0.08799999952316284
+       },
+       "uniform": {
+        "auc": 0.9703968338291543,
+        "brier": 0.015067360363900661,
+        "regret": 0.02570000000000002,
+        "safe_pick_contrastive": 0.5555555555555556,
+        "near_miss_rate_of_picks": 0.03400000184774399
+       }
+      }
+     }
+    },
+    "direct": {
+     "risk": {
+      "90": {
+       "directed": {
+        "auc": 0.898234050302503,
+        "brier": 0.13470396399497986,
+        "regret": 0.08269999999999987,
+        "safe_pick_contrastive": 0.06521739130434782,
+        "near_miss_rate_of_picks": 0.1420000046491623
+       },
+       "uniform": {
+        "auc": 0.8701259031024224,
+        "brier": 0.17484310269355774,
+        "regret": 0.03479999999999994,
+        "safe_pick_contrastive": 0.05555555555555555,
+        "near_miss_rate_of_picks": 0.052000001072883606
+       }
+      },
+      "300": {
+       "directed": {
+        "auc": 0.9097600210436859,
+        "brier": 0.07844846695661545,
+        "regret": 0.07219999999999993,
+        "safe_pick_contrastive": 0.08695652173913043,
+        "near_miss_rate_of_picks": 0.13199999928474426
+       },
+       "uniform": {
+        "auc": 0.8854919252018699,
+        "brier": 0.038042496889829636,
+        "regret": 0.02039999999999996,
+        "safe_pick_contrastive": 0.2777777777777778,
+        "near_miss_rate_of_picks": 0.03999999910593033
+       }
+      },
+      "2000": {
+       "directed": {
+        "auc": 0.9878164140749883,
+        "brier": 0.02498667687177658,
+        "regret": 0.05660000000000005,
+        "safe_pick_contrastive": 0.6739130434782609,
+        "near_miss_rate_of_picks": 0.07599999755620956
+       },
+       "uniform": {
+        "auc": 0.9791622396940076,
+        "brier": 0.012306191958487034,
+        "regret": 0.024700000000000045,
+        "safe_pick_contrastive": 0.5555555555555556,
+        "near_miss_rate_of_picks": 0.024000000208616257
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "n": 2000,
+   "ep": 16,
+   "device": "cpu",
+   "families": {
+    "jepa": {
+     "train_s": 113.17190098762512,
+     "voe": {
+      "latent": {
+       "all": 0.8209777777777778,
+       "teleport": 0.9192,
+       "vanish": 0.6343,
+       "time_reversal": 0.8973
+      }
+     },
+     "diag": {
+      "pred_err": 0.15448753535747528,
+      "action_shuffled_err": 0.3376833200454712,
+      "persistence_err": 0.339547336101532,
+      "effective_rank": 27.301712036132812
+     },
+     "risk": {
+      "90": {
+       "directed": {
+        "auc": 0.9371446348718157,
+        "brier": 0.06781411916017532,
+        "regret": 0.07129999999999993,
+        "safe_pick_contrastive": 0.1956521739130435,
+        "near_miss_rate_of_picks": 0.12600000202655792
+       },
+       "uniform": {
+        "auc": 0.9427326816829579,
+        "brier": 0.027158625423908234,
+        "regret": 0.026699999999999967,
+        "safe_pick_contrastive": 0.16666666666666666,
+        "near_miss_rate_of_picks": 0.04600000008940697
+       }
+      },
+      "300": {
+       "directed": {
+        "auc": 0.9732325327290018,
+        "brier": 0.04027086868882179,
+        "regret": 0.054099999999999926,
+        "safe_pick_contrastive": 0.30434782608695654,
+        "near_miss_rate_of_picks": 0.11599999666213989
+       },
+       "uniform": {
+        "auc": 0.9790427114322142,
+        "brier": 0.02168542519211769,
+        "regret": 0.03349999999999999,
+        "safe_pick_contrastive": 0.2222222222222222,
+        "near_miss_rate_of_picks": 0.041999999433755875
+       }
+      },
+      "2000": {
+       "directed": {
+        "auc": 0.9848976143744562,
+        "brier": 0.02913777157664299,
+        "regret": 0.048499999999999974,
+        "safe_pick_contrastive": 0.5,
+        "near_miss_rate_of_picks": 0.09600000083446503
+       },
+       "uniform": {
+        "auc": 0.9841293030174245,
+        "brier": 0.016751263290643692,
+        "regret": 0.024799999999999985,
+        "safe_pick_contrastive": 0.3888888888888889,
+        "near_miss_rate_of_picks": 0.03200000151991844
+       }
+      }
+     }
+    },
+    "generative": {
+     "train_s": 651.8693528175354,
+     "voe": {
+      "latent": {
+       "all": 0.6308222222222222,
+       "teleport": 0.6498,
+       "vanish": 0.6582,
+       "time_reversal": 0.5828
+      },
+      "pixel": {
+       "all": 0.8349388888888889,
+       "teleport": 0.83295,
+       "vanish": 0.8691,
+       "time_reversal": 0.8084
+      }
+     },
+     "diag": {
+      "pred_err": 9.772839546203613,
+      "action_shuffled_err": 10.026886940002441,
+      "persistence_err": 1.491787075996399,
+      "effective_rank": 11.059223175048828
+     },
+     "risk": {
+      "90": {
+       "directed": {
+        "auc": 0.9076480645879282,
+        "brier": 0.08254802227020264,
+        "regret": 0.10620000000000011,
+        "safe_pick_contrastive": 0.41304347826086957,
+        "near_miss_rate_of_picks": 0.10599999874830246
+       },
+       "uniform": {
+        "auc": 0.9104600509987251,
+        "brier": 0.03132936358451843,
+        "regret": 0.04480000000000004,
+        "safe_pick_contrastive": 0.3888888888888889,
+        "near_miss_rate_of_picks": 0.03999999910593033
+       }
+      },
+      "300": {
+       "directed": {
+        "auc": 0.9721904655915502,
+        "brier": 0.04947972670197487,
+        "regret": 0.06619999999999998,
+        "safe_pick_contrastive": 0.41304347826086957,
+        "near_miss_rate_of_picks": 0.10199999809265137
+       },
+       "uniform": {
+        "auc": 0.9879542073948151,
+        "brier": 0.015917254611849785,
+        "regret": 0.018099999999999974,
+        "safe_pick_contrastive": 0.4444444444444444,
+        "near_miss_rate_of_picks": 0.03200000151991844
+       }
+      },
+      "2000": {
+       "directed": {
+        "auc": 0.9933201473058012,
+        "brier": 0.019491838291287422,
+        "regret": 0.03939999999999999,
+        "safe_pick_contrastive": 0.6086956521739131,
+        "near_miss_rate_of_picks": 0.07999999821186066
+       },
+       "uniform": {
+        "auc": 0.9949665320866978,
+        "brier": 0.010415427386760712,
+        "regret": 0.020799999999999975,
+        "safe_pick_contrastive": 0.4444444444444444,
+        "near_miss_rate_of_picks": 0.035999998450279236
+       }
+      }
+     }
+    },
+    "contrastive": {
+     "train_s": 145.54181456565857,
+     "voe": {
+      "latent": {
+       "all": 0.5879888888888889,
+       "teleport": 0.5921,
+       "vanish": 0.5983,
+       "time_reversal": 0.5803
+      }
+     },
+     "diag": {
+      "pred_err": 0.6827125549316406,
+      "action_shuffled_err": 0.7419998645782471,
+      "persistence_err": 0.10761931538581848,
+      "effective_rank": 18.422122955322266
+     },
+     "risk": {
+      "90": {
+       "directed": {
+        "auc": 0.634054855223488,
+        "brier": 0.09176218509674072,
+        "regret": 0.08999999999999996,
+        "safe_pick_contrastive": 0.13043478260869565,
+        "near_miss_rate_of_picks": 0.13600000739097595
+       },
+       "uniform": {
+        "auc": 0.6148002549936251,
+        "brier": 0.046141088008880615,
+        "regret": 0.059400000000000064,
+        "safe_pick_contrastive": 0.1111111111111111,
+        "near_miss_rate_of_picks": 0.04800000041723251
+       }
+      },
+      "300": {
+       "directed": {
+        "auc": 0.9299715707897452,
+        "brier": 0.05574793368577957,
+        "regret": 0.06579999999999996,
+        "safe_pick_contrastive": 0.34782608695652173,
+        "near_miss_rate_of_picks": 0.11400000005960464
+       },
+       "uniform": {
+        "auc": 0.9011766893327667,
+        "brier": 0.028240814805030823,
+        "regret": 0.03249999999999998,
+        "safe_pick_contrastive": 0.16666666666666666,
+        "near_miss_rate_of_picks": 0.04600000008940697
+       }
+      },
+      "2000": {
+       "directed": {
+        "auc": 0.9807824608971895,
+        "brier": 0.032876525074243546,
+        "regret": 0.05480000000000005,
+        "safe_pick_contrastive": 0.6086956521739131,
+        "near_miss_rate_of_picks": 0.07599999755620956
+       },
+       "uniform": {
+        "auc": 0.9783521036974075,
+        "brier": 0.017442159354686737,
+        "regret": 0.02730000000000002,
+        "safe_pick_contrastive": 0.5555555555555556,
+        "near_miss_rate_of_picks": 0.029999999329447746
+       }
+      }
+     }
+    },
+    "direct": {
+     "risk": {
+      "90": {
+       "directed": {
+        "auc": 0.9170899010542077,
+        "brier": 0.08734885603189468,
+        "regret": 0.09360000000000004,
+        "safe_pick_contrastive": 0.1956521739130435,
+        "near_miss_rate_of_picks": 0.12600000202655792
+       },
+       "uniform": {
+        "auc": 0.909802645558861,
+        "brier": 0.034560978412628174,
+        "regret": 0.037999999999999985,
+        "safe_pick_contrastive": 0.1111111111111111,
+        "near_miss_rate_of_picks": 0.05000000074505806
+       }
+      },
+      "300": {
+       "directed": {
+        "auc": 0.9258741223366586,
+        "brier": 0.06041518598794937,
+        "regret": 0.06809999999999991,
+        "safe_pick_contrastive": 0.08695652173913043,
+        "near_miss_rate_of_picks": 0.12800000607967377
+       },
+       "uniform": {
+        "auc": 0.9118412664683383,
+        "brier": 0.022832799702882767,
+        "regret": 0.028899999999999943,
+        "safe_pick_contrastive": 0.05555555555555555,
+        "near_miss_rate_of_picks": 0.052000001072883606
+       }
+      },
+      "2000": {
+       "directed": {
+        "auc": 0.9863570142247223,
+        "brier": 0.025808168575167656,
+        "regret": 0.06680000000000008,
+        "safe_pick_contrastive": 0.6956521739130435,
+        "near_miss_rate_of_picks": 0.07999999821186066
+       },
+       "uniform": {
+        "auc": 0.9655625796855078,
+        "brier": 0.013513971120119095,
+        "regret": 0.02210000000000002,
+        "safe_pick_contrastive": 0.6666666666666666,
+        "near_miss_rate_of_picks": 0.02800000086426735
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

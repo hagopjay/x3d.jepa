@@ -72,3 +72,4 @@ footer ol{padding-left:20px;max-width:none}footer li{margin:3px 0}
 .find h4{margin:0 0 4px;font-size:16px}.find p{margin:0 0 6px}.find .src{font-size:13px;color:var(--mute)}
 .find.ok{border-left-color:var(--green)}
 </style>
+.small{font-size:.84em;color:var(--mute)}table.fam td{vertical-align:top;font-size:.92em}table.fam td:first-child{min-width:12em}
