@@ -262,7 +262,7 @@ def ablation_html():
                  + "".join(f"<td>{f(r['curves']['jepa_probe'][str(b)]['test_uniform']['auc'])}</td>" for b in bs) + "</tr>" for n, r in rows_)
     return f"""
 <h3 id="ablations">Anti-collapse variants from current JEPA code</h3>
-<p>The same JEPA, seed 0, directed scenes, full scale, with the anti-collapse term swapped for the ones current JEPA code uses. One seed, so read differences under about 0.05 as noise.</p>
+<p>The same JEPA, seed 0, directed scenes, full scale, with the regularisers current JEPA code uses swapped in or added. One seed, so read differences under about 0.05 as noise. Inverse dynamics adds nothing here, because the action is already easy to read from this latent (shuffling it raises the error a lot); it matters on real robot video, where H-JEPA needed it. SIGReg at full scale runs about 3× slower on CPU and is the ablation cell of notebook 01 on a GPU.</p>
 <div class="scroll"><table class="wide"><tr><th>Variant</th><th>VoE all</th><th>teleport</th><th>vanish</th><th>clock</th><th>error ÷ persistence</th><th>effective rank</th><th>risk @90</th><th>risk @300</th><th>risk @2000</th></tr>{tr}</table></div>"""
 
 def families_section():
