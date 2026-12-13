@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.0//EN" "https://www.web3d.org/specifications/x3d-4.0.dtd">
+<!-- The Crossing: the source of truth for the JEPA proof of concept.
+     x is lateral, z is the walking direction, y is up (ignored by the 2D runtime).
+     Subset the loader accepts: Transform (translation only) directly under Scene,
+     optional Shape/Box child, TimeSensor, WorldInfo. Anything else is rejected. -->
+<X3D profile="Interchange" version="4.0">
+  <head>
+    <meta name="title" content="crossing.x3d"/>
+    <meta name="description" content="Corridor with one crossing lane and an occluder; an agent walks +z toward Goal."/>
+  </head>
+  <Scene>
+    <WorldInfo title="The Crossing"/>
+    <Transform DEF="Wall_L" translation="-3.2 0.5 4.5"><Shape><Appearance><Material diffuseColor="0.5 0.5 0.55"/></Appearance><Box size="0.4 1 9"/></Shape></Transform>
+    <Transform DEF="Wall_R" translation="3.2 0.5 4.5"><Shape><Appearance><Material diffuseColor="0.5 0.5 0.55"/></Appearance><Box size="0.4 1 9"/></Shape></Transform>
+    <Transform DEF="Occluder_01" translation="1.35 0.9 3.2"><Shape><Appearance><Material diffuseColor="0.3 0.3 0.7"/></Appearance><Box size="1.3 1.8 1.4"/></Shape></Transform>
+    <Transform DEF="Agent_Start" translation="0 0 0.5"/>
+    <Transform DEF="Goal" translation="0 0 8.5"/>
+    <Transform DEF="Ped_Lane" translation="2.9 0 4.6"/>
+    <!-- Pedestrian walking phase clock. Its fraction obeys X3D 8.2 TimeSensor semantics,
+         the same semantics the Lean x3d-spec proves (frac in [0,1], elapsed monotone). -->
+    <TimeSensor DEF="PedClock" cycleInterval="2.0" loop="true"/>
+  </Scene>
+</X3D>
